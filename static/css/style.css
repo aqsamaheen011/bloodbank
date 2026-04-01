@@ -1,0 +1,230 @@
+/* Blood Bank UI — mobile-first, production-ready */
+
+:root {
+  --bb-bg: #0b1220;
+  --bb-card: rgba(255, 255, 255, 0.96);
+  --bb-card-border: rgba(15, 23, 42, 0.08);
+  --bb-text: #0f172a;
+  --bb-text-muted: #475569;
+  --bb-primary: #dc2626; /* blood red */
+  --bb-primary-600: #b91c1c;
+  --bb-accent: #2563eb;
+  --bb-radius: 14px;
+  --bb-shadow: 0 10px 30px rgba(2, 8, 23, 0.18);
+  --bb-shadow-sm: 0 6px 18px rgba(2, 8, 23, 0.12);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(900px 600px at 10% 0%, rgba(220, 38, 38, 0.18), transparent 55%),
+    radial-gradient(900px 600px at 90% 10%, rgba(37, 99, 235, 0.18), transparent 55%),
+    linear-gradient(180deg, var(--bb-bg), #060a14);
+  color: var(--bb-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji",
+    "Segoe UI Emoji";
+  line-height: 1.5;
+}
+
+/* Layout */
+.app-container {
+  background: var(--bb-card);
+  border: 1px solid var(--bb-card-border);
+  border-radius: var(--bb-radius);
+  box-shadow: var(--bb-shadow);
+  padding: 1.1rem;
+}
+
+@media (min-width: 768px) {
+  .app-container {
+    padding: 1.5rem;
+  }
+}
+
+/* Navbar */
+.navbar {
+  background: rgba(15, 23, 42, 0.88) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+.navbar .navbar-brand {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.navbar .nav-link {
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+}
+
+.navbar .nav-link.active,
+.navbar .nav-link:hover {
+  background: rgba(148, 163, 184, 0.14);
+}
+
+/* Cards */
+.card {
+  border-radius: var(--bb-radius);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--bb-shadow-sm);
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* “Jumbotron” blocks (used across templates) */
+.jumbotron {
+  border-radius: calc(var(--bb-radius) + 6px);
+  padding: 1.25rem;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.10), rgba(37, 99, 235, 0.08));
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+@media (min-width: 768px) {
+  .jumbotron {
+    padding: 1.75rem;
+  }
+}
+
+/* Buttons (keep Bootstrap semantics, improve feel) */
+.btn {
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.btn-primary {
+  background-color: var(--bb-primary);
+  border-color: var(--bb-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--bb-primary-600);
+  border-color: var(--bb-primary-600);
+}
+
+/* Tables */
+.table {
+  border-radius: var(--bb-radius);
+  overflow: hidden;
+}
+
+.table thead th {
+  white-space: nowrap;
+}
+
+/* Forms */
+.form-control,
+.form-select {
+  border-radius: 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.18);
+}
+
+/* Badges */
+.badge {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* Alerts */
+.alert {
+  border-radius: var(--bb-radius);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* Auth pages */
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.auth-card {
+  width: min(980px, 100%);
+  background: var(--bb-card);
+  border: 1px solid var(--bb-card-border);
+  border-radius: calc(var(--bb-radius) + 6px);
+  box-shadow: var(--bb-shadow);
+  overflow: hidden;
+}
+
+/* Motion (respect reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes bbFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: bbFadeUp 320ms ease-out;
+}
+
+/* Utility */
+.bg-gradient-primary {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(37, 99, 235, 0.72));
+}
+
+/* Dashboard helpers (moved from inline styles) */
+.sidebar-highlight .list-group-item i {
+  width: 20px;
+  margin-right: 10px;
+}
+
+.btn-highlight {
+  animation: bbPulse 2s infinite;
+}
+
+@keyframes bbPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+/* Footer */
+.footer {
+  color: rgba(226, 232, 240, 0.86);
+  padding: 2rem 0;
+  margin-top: 2rem;
+}
+
+.footer .container {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+

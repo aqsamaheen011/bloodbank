@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ camp.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h2>{{ camp.name }}</h2>
+                    <span class="badge fs-6 bg-{{ camp.status|lower }}">{{ camp.get_status_display }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-map-marker-alt text-danger"></i> Location</h6>
+                            <p class="lead">{{ camp.location }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-calendar text-info"></i> Date</h6>
+                            <p class="lead">{{ camp.date|date:"F d, Y" }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-users text-success"></i> Target Donors</h6>
+                            <p class="lead">{{ camp.target_donors }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-check-circle text-warning"></i> Actual Donors</h6>
+                            <p class="lead">{{ camp.actual_donors }}</p>
+                            {% if camp.target_donors > 0 %}
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-success" style="width: {{ camp.actual_donors|floatformat:0|div:camp.target_donors|floatformat:0|multiply:100 }}%">
+                                    {{ camp.actual_donors|floatformat:0|div:camp.target_donors|floatformat:0|multiply:100 }}%
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if camp.organized_by %}
+                    <div class="mb-4">
+                        <h6><i class="fas fa-user-tie text-secondary"></i> Organized By</h6>
+                        <p>{{ camp.organized_by }}</p>
+                    </div>
+                    {% endif %}
+                    {% if camp.notes %}
+                    <div class="mb-4">
+                        <h6><i class="fas fa-sticky-note text-info"></i> Notes</h6>
+                        <div class="alert alert-info">{{ camp.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            {% if user.is_staff %}
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h6>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'bloodcamp:camp_update' camp.pk %}" class="btn btn-outline-success w-100 mb-2">Edit Camp</a>
+                    <a href="{% url 'bloodcamp:camp_delete' camp.pk %}" class="btn btn-outline-danger w-100" onclick="return confirm('Delete this camp?')">Delete</a>
+                    <a href="{% url 'bloodcamp:camp_list' %}" class="btn btn-outline-secondary w-100">← Back to List</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

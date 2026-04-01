@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit Request{% else %}Submit Blood Request{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card fade-in-up">
+            <div class="card-header">
+                <h2 class="mb-0"><i class="fas fa-plus-circle"></i> {% if form.instance.pk %}Edit Request{% else %}Submit Blood Request{% endif %}</h2>
+            </div>
+            <div class="card-body">
+                {% if form.instance.emergency %}
+                <div class="alert alert-danger">
+                    <h5><i class="fas fa-exclamation-triangle"></i> EMERGENCY REQUEST</h5>
+                    <p class="mb-0">This is an emergency blood request. Admin will prioritize and respond immediately.</p>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.patient.label_tag }}
+                                {{ form.patient }}
+                                {% if form.patient.errors %}
+                                    <div class="text-danger">{{ form.patient.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.blood_type.label_tag }}
+                                {{ form.blood_type }}
+                                {% if form.blood_type.errors %}
+                                    <div class="text-danger">{{ form.blood_type.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.units_needed.label_tag }}
+                                {{ form.units_needed }}
+                                {% if form.units_needed.errors %}
+                                    <div class="text-danger">{{ form.units_needed.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.urgency.label_tag }}
+                                {{ form.urgency }}
+                                {% if form.urgency.errors %}
+                                    <div class="text-danger">{{ form.urgency.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.emergency.label_tag }}
+                                {{ form.emergency }}
+                                {% if form.instance.emergency %}
+                                <small class="text-danger"><strong>Emergency mode - Admin priority</strong></small>
+                                {% endif %}
+                                {% if form.emergency.errors %}
+                                    <div class="text-danger">{{ form.emergency.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.hospital_name.label_tag }}
+                                {{ form.hospital_name }}
+                                {% if form.hospital_name.errors %}
+                                    <div class="text-danger">{{ form.hospital_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.requester_name.label_tag }}
+                                {{ form.requester_name }}
+                                {% if form.requester_name.errors %}
+                                    <div class="text-danger">{{ form.requester_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.requester_email.label_tag }}
+                                {{ form.requester_email }}
+                                {% if form.requester_email.errors %}
+                                    <div class="text-danger">{{ form.requester_email.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form.requester_phone.label_tag }}
+                                {{ form.requester_phone }}
+                                {% if form.requester_phone.errors %}
+                                    <div class="text-danger">{{ form.requester_phone.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.notes.label_tag }}
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger">{{ form.notes.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'home' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Home
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> {% if form.instance.pk %}Update{% else %}Submit{% endif %} Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block title %}Emergency Communication Center{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Emergency Communication Header -->
+    <div class="alert alert-info border-info mb-4">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-bullhorn fa-2x me-3"></i>
+            <div>
+                <h4 class="alert-heading mb-1">📢 Emergency Communication Center</h4>
+                <p class="mb-0">Send critical alerts to donors, hospitals, and staff during emergencies</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Send Emergency Message -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-paper-plane"></i> Send Emergency Alert</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Message Type -->
+                        <div class="mb-3">
+                            <label for="message_type" class="form-label">
+                                <i class="fas fa-tag"></i> Alert Type
+                            </label>
+                            <select name="message_type" id="message_type" class="form-select" required>
+                                <option value="">Select alert type...</option>
+                                <option value="donor_alert">🚨 Donor Emergency Alert</option>
+                                <option value="hospital_alert">🏥 Hospital Emergency Alert</option>
+                                <option value="staff_alert">👥 Staff Emergency Alert</option>
+                            </select>
+                        </div>
+
+                        <!-- Recipients -->
+                        <div class="mb-3">
+                            <label for="recipients" class="form-label">
+                                <i class="fas fa-users"></i> Recipients
+                            </label>
+                            <select name="recipients" id="recipients" class="form-select" required>
+                                <option value="all">All Recipients</option>
+                                <option value="critical_only">Critical Blood Types Only</option>
+                                <option value="local_hospitals">Local Hospitals Only</option>
+                                <option value="active_donors">Active Donors Only</option>
+                            </select>
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">
+                                <i class="fas fa-heading"></i> Subject
+                            </label>
+                            <input type="text" name="subject" id="subject" class="form-control"
+                                   placeholder="Emergency: Critical Blood Shortage" required>
+                        </div>
+
+                        <!-- Message -->
+                        <div class="mb-3">
+                            <label for="message" class="form-label">
+                                <i class="fas fa-comment"></i> Message
+                            </label>
+                            <textarea name="message" id="message" class="form-control" rows="6"
+                                      placeholder="Describe the emergency situation and required actions..." required></textarea>
+                        </div>
+
+                        <!-- Quick Templates -->
+                        <div class="mb-3">
+                            <label class="form-label">Quick Templates:</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="loadTemplate('blood_shortage')">
+                                    Blood Shortage
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="loadTemplate('emergency_drive')">
+                                    Emergency Drive
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="loadTemplate('hospital_crisis')">
+                                    Hospital Crisis
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="loadTemplate('staff_activation')">
+                                    Staff Activation
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Send Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-paper-plane"></i> Send Emergency Alert
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Communication History & Stats -->
+        <div class="col-lg-4">
+            <!-- Quick Stats -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-chart-line"></i> Communication Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">24</h4>
+                            <small class="text-muted">Alerts Today</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">156</h4>
+                            <small class="text-muted">Recipients</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Communications -->
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-history"></i> Recent Alerts</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_communications %}
+                        <div class="list-group list-group-flush">
+                            {% for comm in recent_communications %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ comm.type|title }}</h6>
+                                        <small class="text-muted">{{ comm.timestamp|date:"M d, H:i" }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ comm.status|lower }}">{{ comm.status }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No recent alerts</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Emergency Contacts -->
+            <div class="card shadow mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-address-book"></i> Emergency Contacts</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <strong>Regional Blood Bank:</strong><br>
+                        <small class="text-muted">+1-800-BLOOD-HELP</small>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Emergency Services:</strong><br>
+                        <small class="text-muted">911</small>
+                    </div>
+                    <div>
+                        <strong>Donor Hotline:</strong><br>
+                        <small class="text-muted">+1-800-DONOR-NOW</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Emergency message templates
+const templates = {
+    blood_shortage: {
+        subject: "🚨 CRITICAL: Emergency Blood Shortage Alert",
+        message: `Dear Valued Donor,
+
+We are experiencing a critical shortage of blood supplies that requires immediate action.
+
+URGENT NEED:
+- Blood Type: [Specify blood type]
+- Units Required: [Specify quantity]
+- Location: [Blood bank location]
+
+Your donation can save lives during this emergency situation. Please visit our blood bank immediately or contact us to schedule an appointment.
+
+Emergency Blood Drive Hours:
+- Today: 8:00 AM - 8:00 PM
+- Tomorrow: 8:00 AM - 6:00 PM
+
+Thank you for your life-saving contribution during this critical time.
+
+Blood Bank Emergency Response Team`
+    },
+
+    emergency_drive: {
+        subject: "🚨 EMERGENCY BLOOD DRIVE ACTIVATION",
+        message: `Dear Blood Donor,
+
+EMERGENCY BLOOD DRIVE ACTIVATED!
+
+Due to an unexpected surge in demand, we have activated our emergency blood collection protocols.
+
+IMMEDIATE ACTION REQUIRED:
+- Report to blood bank within 2 hours if possible
+- All blood types urgently needed
+- Extended collection hours: 24/7 for next 48 hours
+
+WHY THIS MATTERS:
+- Multiple emergency surgeries pending
+- Critical patient cases requiring immediate transfusion
+- Community health crisis response
+
+Your immediate response can make the difference between life and death.
+
+Emergency Contact: +1-800-BLOOD-NOW
+
+Thank you for being a hero when we need you most.`
+    },
+
+    hospital_crisis: {
+        subject: "🏥 HOSPITAL CRISIS: Blood Supply Emergency Coordination",
+        message: `To: Hospital Administration and Blood Bank Coordinators
+
+CRITICAL HOSPITAL BLOOD SUPPLY CRISIS
+
+Current Situation:
+- Multiple hospitals reporting critical blood shortages
+- Emergency surgeries on hold
+- Patient care compromised
+
+Immediate Actions Required:
+1. Activate inter-hospital blood sharing protocols
+2. Coordinate emergency donor mobilization
+3. Implement blood rationing procedures if necessary
+4. Establish emergency communication channels
+
+Available Resources:
+- Emergency donor hotline: +1-800-DONOR-CRISIS
+- Regional blood bank coordination center
+- Emergency supply chain activation
+
+Please respond immediately with your current blood inventory status and immediate needs.
+
+Emergency Coordination Center`
+    },
+
+    staff_activation: {
+        subject: "👥 STAFF EMERGENCY ACTIVATION - Crisis Response Required",
+        message: `URGENT STAFF NOTIFICATION
+
+EMERGENCY RESPONSE PROTOCOL ACTIVATED
+
+All blood bank staff are required to report immediately for crisis response duties.
+
+ACTIVATION DETAILS:
+- Report Time: IMMEDIATE
+- Duration: Until crisis resolved (minimum 24 hours)
+- Location: Main blood bank facility
+- Additional Staff: Contact emergency backup personnel
+
+RESPONSE REQUIREMENTS:
+- Full emergency response training activation
+- Donor coordination and processing
+- Hospital coordination and communication
+- Supply chain management
+- Public communication handling
+
+Emergency contact numbers:
+- Internal: Ext. 911
+- External: +1-800-BLOOD-CRISIS
+
+Your immediate response is critical to managing this emergency situation.
+
+Emergency Response Coordinator`
+    }
+};
+
+function loadTemplate(templateName) {
+    const template = templates[templateName];
+    if (template) {
+        document.getElementById('subject').value = template.subject;
+        document.getElementById('message').value = template.message;
+
+        // Auto-select appropriate message type based on template
+        const messageTypeSelect = document.getElementById('message_type');
+        if (templateName.includes('donor')) {
+            messageTypeSelect.value = 'donor_alert';
+        } else if (templateName.includes('hospital')) {
+            messageTypeSelect.value = 'hospital_alert';
+        } else if (templateName.includes('staff')) {
+            messageTypeSelect.value = 'staff_alert';
+        }
+    }
+}
+
+// Auto-fill subject based on message type
+document.getElementById('message_type').addEventListener('change', function() {
+    const messageType = this.value;
+    const subjectField = document.getElementById('subject');
+
+    if (messageType === 'donor_alert' && !subjectField.value) {
+        subjectField.value = '🚨 Emergency Blood Donation Alert';
+    } else if (messageType === 'hospital_alert' && !subjectField.value) {
+        subjectField.value = '🏥 Hospital Blood Supply Emergency';
+    } else if (messageType === 'staff_alert' && !subjectField.value) {
+        subjectField.value = '👥 Staff Emergency Activation Required';
+    }
+});
+</script>
+{% endblock %}

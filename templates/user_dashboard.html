@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}User Dashboard - Blood Bank Management{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="jumbotron mb-4 bg-gradient-info text-white">
+        <h1 class="display-4"><i class="fas fa-user"></i> USER DASHBOARD</h1>
+        <p class="lead">Welcome back, {{ user.get_full_name|default:user.username }}! You can submit blood requests and track their status.</p>
+        <hr class="my-4 bg-white">
+        <div class="alert alert-light text-info">
+            <strong>USER PRIVILEGES:</strong> Submit requests, check availability, view personal history, track request status.
+        </div>
+        <p class="mb-0">
+            <span class="badge bg-light text-info fs-6">
+                <i class="fas fa-user-circle"></i> USER ACCESS ONLY
+            </span>
+        </p>
+    </div>
+
+    <!-- User Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-primary shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">My Pending Requests</h5>
+                    <p class="card-text display-4 fw-bold text-primary">{{ pending_user_requests|default:0 }}</p>
+                    <a href="{% url 'requests:my_requests' %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-success shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">Fulfilled Requests</h5>
+                    <p class="card-text display-4 fw-bold text-success">{{ fulfilled_user_requests|default:0 }}</p>
+                    <a href="{% url 'requests:my_requests' %}" class="btn btn-outline-success btn-sm">View History</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-info shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-search fa-2x text-info mb-2"></i>
+                    <h5 class="card-title">Available Blood Types</h5>
+                    <p class="card-text display-4 fw-bold text-info">{{ available_stock|length }}</p>
+                    <a href="{% url 'bloodinventory:check_availability' %}" class="btn btn-outline-info btn-sm">Check Availability</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-lg">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-rocket"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <a href="{% url 'requests:request_create' %}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-plus-circle"></i> Submit Blood Request
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'bloodinventory:check_availability' %}" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-search"></i> Check Blood Availability
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'requests:my_requests' %}" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-list"></i> My Requests
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'about' %}" class="btn btn-secondary btn-lg w-100">
+                                <i class="fas fa-info-circle"></i> Learn More
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Blood Stock -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-tint"></i> Available Blood Stock</h6>
+                </div>
+                <div class="card-body">
+                    {% if available_stock %}
+                        {% for stock in available_stock %}
+                        <div class="mb-3 p-2 border rounded bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong class="text-danger">{{ stock.blood_type }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ stock.units_available }} units available</small>
+                                </div>
+                                {% if stock.units_available > 10 %}
+                                <span class="badge bg-success">Good Supply</span>
+                                {% elif stock.units_available > 5 %}
+                                <span class="badge bg-warning">Limited</span>
+                                {% else %}
+                                <span class="badge bg-danger">Low</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        <a href="{% url 'bloodinventory:check_availability' %}" class="btn btn-success btn-sm w-100">Check Full Availability</a>
+                    {% else %}
+                        <p class="text-center text-muted mb-0">No blood stock available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent User Requests -->
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-history"></i> Your Recent Requests</h5>
+        </div>
+        <div class="card-body">
+            {% if user_requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Blood Type</th>
+                                <th>Units</th>
+                                <th>Status</th>
+                                <th>Urgency</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in user_requests %}
+                            <tr>
+                                <td>{{ request.request_date|date:"M d, Y" }}</td>
+                                <td><span class="badge bg-danger">{{ request.blood_type }}</span></td>
+                                <td>{{ request.units_needed }}</td>
+                                <td>
+                                    {% if request.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% elif request.status == 'approved' %}
+                                        <span class="badge bg-info">Approved</span>
+                                    {% elif request.status == 'fulfilled' %}
+                                        <span class="badge bg-success">Fulfilled</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if request.emergency %}
+                                        <span class="badge bg-danger">🚨 Emergency</span>
+                                    {% elif request.urgency == 'critical' %}
+                                        <span class="badge bg-danger">Critical</span>
+                                    {% elif request.urgency == 'high' %}
+                                        <span class="badge bg-warning">High</span>
+                                    {% else %}
+                                        <span class="badge bg-info">{{ request.urgency|title }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'requests:request_detail' request.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center">
+                    <a href="{% url 'requests:my_requests' %}" class="btn btn-primary">View All My Requests</a>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                    <h4>No requests found</h4>
+                    <p class="text-muted">You haven't submitted any blood requests yet.</p>
+                    <a href="{% url 'requests:request_create' %}" class="btn btn-primary">Submit Your First Request</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Help & Support -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-info shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-info"><i class="fas fa-question-circle"></i> Need Help?</h5>
+                    <p class="card-text">If you need assistance with blood requests or have questions about the system, please contact our support team.</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <i class="fas fa-envelope fa-2x text-primary mb-2"></i>
+                            <p><strong>Email Support</strong><br>support@bloodbank.com</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-phone fa-2x text-success mb-2"></i>
+                            <p><strong>Phone Support</strong><br>+1 (555) 123-4567</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-info-circle fa-2x text-info mb-2"></i>
+                            <p><strong>Learn More</strong><br><a href="{% url 'about' %}" class="btn btn-outline-info btn-sm">About Blood Bank</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

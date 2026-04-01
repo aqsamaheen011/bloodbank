@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ patient.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ patient.name }}</h1>
+<p><strong>Age:</strong> {{ patient.age }}</p>
+<p><strong>Blood Type:</strong> {{ patient.blood_type }}</p>
+<p><strong>Hospital:</strong> {{ patient.hospital.name }}</p>
+<p><strong>Medical History:</strong> {{ patient.medical_history }}</p>
+<a href="{% url 'requests:patient_update' patient.pk %}" class="btn btn-warning">Edit</a>
+<a href="{% url 'requests:patient_delete' patient.pk %}" class="btn btn-danger">Delete</a>
+<a href="{% url 'requests:patient_list' %}" class="btn btn-secondary">Back to List</a>
+{% endblock %}

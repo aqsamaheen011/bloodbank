@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}Crisis Response - {{ crisis_type|title }}{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Crisis Response Header -->
+    <div class="alert alert-danger border-danger mb-4">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+            <div>
+                <h4 class="alert-heading mb-1">🚨 Crisis Response Center</h4>
+                <p class="mb-0">Managing {{ crisis_type|title }} emergency situation</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crisis-Specific Actions -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-play-circle fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Activate Protocol</h5>
+                    <p class="card-text">Launch automated emergency response procedures</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="activate_protocol">
+                        <input type="hidden" name="crisis_id" value="{{ crisis_type }}">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-play"></i> Activate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-bullhorn fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Send Emergency Alerts</h5>
+                    <p class="card-text">Notify stakeholders about the crisis situation</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="send_alerts">
+                        <input type="hidden" name="crisis_id" value="{{ crisis_type }}">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-paper-plane"></i> Send Alerts
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-boxes fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Allocate Emergency Stock</h5>
+                    <p class="card-text">Rapidly distribute available blood reserves</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="allocate_stock">
+                        <input type="hidden" name="crisis_id" value="{{ crisis_type }}">
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-share"></i> Allocate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crisis-Specific Data -->
+    {% if crisis_type == 'high_emergency_volume' %}
+    <!-- Emergency Requests Overview -->
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Emergency Requests Overview</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Requester</th>
+                            <th>Blood Type</th>
+                            <th>Units Needed</th>
+                            <th>Hospital</th>
+                            <th>Request Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in crisis_data.emergency_requests %}
+                        <tr>
+                            <td>{{ request.requester_name }}</td>
+                            <td><span class="badge bg-danger">{{ request.blood_type }}</span></td>
+                            <td>{{ request.units_needed }}</td>
+                            <td>{{ request.hospital_name }}</td>
+                            <td>{{ request.request_date|date:"M d, H:i" }}</td>
+                            <td>
+                                <a href="{% url 'requests:request_detail' request.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blood Type Demand Analysis -->
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Blood Type Demand Analysis</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for demand in crisis_data.blood_type_demand %}
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-danger">{{ demand.blood_type }}</h3>
+                            <h4 class="text-warning">{{ demand.count }}</h4>
+                            <small class="text-muted">Emergency Requests</small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% elif crisis_type == 'critical_stock_shortage' %}
+    <!-- Critical Stock Overview -->
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Critical Stock Shortages</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for stock in crisis_data.critical_stocks %}
+                <div class="col-md-4 mb-3">
+                    <div class="card border-danger">
+                        <div class="card-body text-center">
+                            <h3 class="text-danger">{{ stock.blood_type }}</h3>
+                            <h2 class="display-4 text-danger">{{ stock.units_available }}</h2>
+                            <p class="text-muted">Units Available</p>
+                            <span class="badge bg-danger">CRITICAL</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests Priority -->
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="fas fa-sort-amount-down"></i> Pending Requests Priority Queue</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Priority</th>
+                            <th>Requester</th>
+                            <th>Blood Type</th>
+                            <th>Units</th>
+                            <th>Emergency</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in crisis_data.pending_requests %}
+                        <tr class="{% if request.emergency %}table-danger{% endif %}">
+                            <td>
+                                {% if request.emergency %}
+                                    <span class="badge bg-danger">🚨 EMERGENCY</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Normal</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ request.requester_name }}</td>
+                            <td><span class="badge bg-primary">{{ request.blood_type }}</span></td>
+                            <td>{{ request.units_needed }}</td>
+                            <td>{% if request.emergency %}Yes{% else %}No{% endif %}</td>
+                            <td>
+                                <a href="{% url 'requests:request_detail' request.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- General Crisis Response -->
+    <div class="card shadow-lg">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-cogs fa-4x text-muted mb-4"></i>
+            <h4>General Crisis Response</h4>
+            <p class="text-muted">Configure emergency response protocols for this crisis type.</p>
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                            <h6>Donor Mobilization</h6>
+                            <p class="small">Activate emergency donor recruitment</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <i class="fas fa-hospital fa-2x text-success mb-2"></i>
+                            <h6>Hospital Coordination</h6>
+                            <p class="small">Contact hospitals for resource sharing</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <i class="fas fa-truck fa-2x text-warning mb-2"></i>
+                            <h6>Supply Chain</h6>
+                            <p class="small">Activate emergency supply routes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Back to Emergency Management -->
+    <div class="text-center mt-4">
+        <a href="{% url 'requests:emergency_management' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Emergency Management
+        </a>
+    </div>
+</div>
+{% endblock %}

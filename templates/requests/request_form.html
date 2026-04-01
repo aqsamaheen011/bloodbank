@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Blood Request{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-plus-circle text-primary"></i> Submit Blood Request</h1>
+            <p class="text-muted mb-0">Request blood units for medical emergencies or planned procedures</p>
+        </div>
+        <a href="{% url 'requests:my_requests' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-list"></i> My Requests
+        </a>
+    </div>
+
+        <!-- Emergency Alert (if applicable) -->
+        {% if request.GET.emergency == 'true' %}
+        <div class="alert alert-danger border-start border-danger border-4 shadow-sm mb-4">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">🚨 Emergency Blood Request</h5>
+                    <p class="mb-0">This request is marked as an emergency. Please provide all necessary details for immediate processing.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Main Form Card -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-gradient-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Request Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" class="needs-validation" novalidate>
+                            {% csrf_token %}
+
+                            <!-- Requester Information Section -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="text-primary mb-3">
+                                        <i class="fas fa-user"></i> Requester Information
+                                    </h6>
+                                    <hr class="mt-1">
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="{{ form.requester_name.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-user text-muted"></i> Full Name *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        {{ form.requester_name }}
+                                    </div>
+                                    {% if form.requester_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.requester_name.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="{{ form.requester_email.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-envelope text-muted"></i> Email Address *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        {{ form.requester_email }}
+                                    </div>
+                                    {% if form.requester_email.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.requester_email.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="{{ form.requester_phone.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-phone text-muted"></i> Phone Number *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                        {{ form.requester_phone }}
+                                    </div>
+                                    {% if form.requester_phone.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.requester_phone.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="{{ form.hospital_name.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-hospital text-muted"></i> Hospital/Clinic Name *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-hospital"></i></span>
+                                        {{ form.hospital_name }}
+                                    </div>
+                                    {% if form.hospital_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.hospital_name.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Blood Requirements Section -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="text-primary mb-3">
+                                        <i class="fas fa-tint"></i> Blood Requirements
+                                    </h6>
+                                    <hr class="mt-1">
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <label for="{{ form.blood_type.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-tint text-danger"></i> Blood Type Required *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-tint"></i></span>
+                                        {{ form.blood_type }}
+                                    </div>
+                                    {% if form.blood_type.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.blood_type.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="{{ form.units_needed.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-hashtag text-muted"></i> Units Needed *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-hashtag"></i></span>
+                                        {{ form.units_needed }}
+                                    </div>
+                                    {% if form.units_needed.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.units_needed.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="{{ form.urgency.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-exclamation-circle text-warning"></i> Urgency Level *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-exclamation-circle"></i></span>
+                                        {{ form.urgency }}
+                                    </div>
+                                    {% if form.urgency.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.urgency.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Emergency Section -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="card border-warning">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                {{ form.emergency }}
+                                                <label class="form-check-label fw-semibold text-warning" for="{{ form.emergency.id_for_label }}">
+                                                    <i class="fas fa-exclamation-triangle"></i> Mark as Emergency Request
+                                                </label>
+                                            </div>
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle"></i> Emergency requests receive priority processing and immediate admin notification.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Information -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="text-primary mb-3">
+                                        <i class="fas fa-sticky-note"></i> Additional Information
+                                    </h6>
+                                    <hr class="mt-1">
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <label for="{{ form.patient.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-user-injured text-muted"></i> Patient (Optional)
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user-injured"></i></span>
+                                        {{ form.patient }}
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle"></i> Select patient if this request is for a specific registered patient.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="fas fa-comment text-muted"></i> Additional Notes
+                                    </label>
+                                    {{ form.notes }}
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle"></i> Provide any additional medical details, special requirements, or urgency explanations.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Submit Section -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-8">
+                                                    <h6 class="mb-1">Ready to Submit Request?</h6>
+                                                    <p class="text-muted mb-0 small">
+                                                        Your request will be reviewed by our administrators and you'll receive email updates on the status.
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-4 text-end">
+                                                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                                                        <i class="fas fa-paper-plane"></i> Submit Request
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card border-info">
+                    <div class="card-body">
+                        <h6 class="card-title text-info">
+                            <i class="fas fa-question-circle"></i> Need Help?
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-primary">Blood Type Compatibility</h6>
+                                <ul class="list-unstyled small">
+                                    <li><strong>O-:</strong> Universal donor</li>
+                                    <li><strong>O+:</strong> Can donate to O+, A+, B+, AB+</li>
+                                    <li><strong>A-:</strong> Can donate to A-, A+, AB-, AB+</li>
+                                    <li><strong>A+:</strong> Can donate to A+, AB+</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-primary">Urgency Guidelines</h6>
+                                <ul class="list-unstyled small">
+                                    <li><strong>Critical:</strong> Life-threatening emergency</li>
+                                    <li><strong>High:</strong> Urgent medical procedure</li>
+                                    <li><strong>Medium:</strong> Planned surgery</li>
+                                    <li><strong>Low:</strong> Routine medical needs</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+<script>
+// Form validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms)
+        .forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+})()
+
+// Emergency checkbox handler
+document.getElementById('{{ form.emergency.id_for_label }}').addEventListener('change', function() {
+    var urgencySelect = document.getElementById('{{ form.urgency.id_for_label }}');
+    if (this.checked) {
+        urgencySelect.value = 'critical';
+    }
+});
+</script>
+{% endblock %}</content>
+<parameter name="filePath">c:\bloodbank\templates\requests\request_form.html

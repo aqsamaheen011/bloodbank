@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Transaction History - Blood Bank Management{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-exchange-alt text-primary"></i> Transaction History</h1>
+        <a href="{% url 'bloodinventory:stock_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Inventory
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            {% if transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Transaction Type</th>
+                            <th>Blood Type</th>
+                            <th>Units</th>
+                            <th>Patient</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ transaction.date|date:"M d, Y H:i" }}</td>
+                            <td>
+                                {% if transaction.transaction_type == 'issue' %}
+                                    <span class="badge bg-danger">Issue</span>
+                                {% elif transaction.transaction_type == 'receive' %}
+                                    <span class="badge bg-success">Receive</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ transaction.transaction_type|title }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ transaction.blood_type }}</strong></td>
+                            <td>{{ transaction.units }}</td>
+                            <td>
+                                {% if transaction.patient %}
+                                    {{ transaction.patient.name }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ transaction.notes|truncatechars:50|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
+                <h4>No transactions found</h4>
+                <p class="text-muted">Transaction history will appear here as blood is issued or received.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+# TODO2: Improve Home Page Attractiveness\n\n## Steps:\n1. [ ] Update static/css/style.css for bold black sidebar icons/text and scrollable\n2. [ ] Add home-sidebar class to templates/home.html navigation\n3. [ ] Test and complete

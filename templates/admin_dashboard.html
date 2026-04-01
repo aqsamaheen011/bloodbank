@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Blood Bank Management{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Admin Header -->
+    <div class="jumbotron mb-4 bg-gradient-danger text-white">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4"><i class="fas fa-crown"></i> ADMIN CONTROL CENTER</h1>
+                <p class="lead">Welcome back, Admin {{ user.get_full_name|default:user.username }}! You have FULL SYSTEM CONTROL and complete oversight of all blood bank operations.</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex flex-column align-items-end">
+                    <span class="badge bg-light text-danger fs-6 mb-2">
+                        <i class="fas fa-shield-alt"></i> ADMINISTRATOR ACCESS
+                    </span>
+                    <span class="badge bg-light text-danger fs-6 mb-2">
+                        <i class="fas fa-users"></i> USER ACCESS
+                    </span>
+                    <small class="text-white-50">{{ current_time|date:"M d, Y H:i" }}</small>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4 bg-white">
+        <div class="alert alert-light text-danger">
+            <strong>ADMIN PRIVILEGES:</strong> Approve requests, manage inventory, handle emergencies, oversee donors, send notifications, issue blood, manage camps.
+        </div>
+    </div>
+
+    <!-- Critical Alerts Section -->
+    {% if critical_alerts or emergency_requests %}
+    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <h5 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Critical Alerts</h5>
+        <div class="row">
+            {% if emergency_requests > 0 %}
+            <div class="col-md-6">
+                <strong>🚨 {{ emergency_requests }} Emergency Request{{ emergency_requests|pluralize }}</strong> requiring immediate attention!
+                <a href="{% url 'requests:emergency_list' %}" class="alert-link">Handle Now</a>
+            </div>
+            {% endif %}
+            {% if critical_alerts %}
+            <div class="col-md-6">
+                <strong>⚠️ {{ critical_alerts }} Critical Stock Alert{{ critical_alerts|pluralize }}</strong>
+                <a href="{% url 'bloodinventory:stock_alerts' %}" class="alert-link">View Alerts</a>
+            </div>
+            {% endif %}
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- System Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-primary shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">Total Donors</h5>
+                    <p class="card-text display-4 fw-bold text-primary">{{ donors_count|default:0 }}</p>
+                    <div class="btn-group w-100">
+                        <a href="{% url 'donors:donor_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+                        <a href="{% url 'donors:donor_create' %}" class="btn btn-primary btn-sm">Add New</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-warning shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">Pending Requests</h5>
+                    <p class="card-text display-4 fw-bold text-warning">{{ pending_requests|default:0 }}</p>
+                    <div class="btn-group w-100">
+                        <a href="{% url 'requests:request_list' %}" class="btn btn-outline-warning btn-sm">Review All</a>
+                        <a href="{% url 'requests:my_requests' %}" class="btn btn-warning btn-sm">My Reviews</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-danger shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                    <h5 class="card-title">Emergency Requests</h5>
+                    <p class="card-text display-4 fw-bold text-danger">{{ emergency_requests|default:0 }}</p>
+                    {% if emergency_requests > 0 %}
+                    <a href="{% url 'requests:emergency_list' %}" class="btn btn-danger btn-sm btn-highlight w-100">🚨 Handle Emergencies!</a>
+                    {% else %}
+                    <span class="text-muted small">No emergencies</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-success shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-flask fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">Total Blood Stock</h5>
+                    <p class="card-text display-4 fw-bold text-success">{{ total_stock|default:0 }}</p>
+                    <div class="btn-group w-100">
+                        <a href="{% url 'bloodinventory:stock_list' %}" class="btn btn-outline-success btn-sm">Manage Stock</a>
+                        <a href="{% url 'bloodinventory:stock_alerts' %}" class="btn btn-success btn-sm">Stock Alerts</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Analytics Row -->
+    <div class="row mb-4">
+        <div class="col-lg-4 mb-3">
+            <div class="card border-info shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-chart-line"></i> Request Fulfillment Rate</h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-info">{{ fulfillment_rate|default:0 }}%</div>
+                    <p class="text-muted small">Last 30 days</p>
+                    <div class="progress mt-2" style="height: 8px;">
+                        <div class="progress-bar bg-info" style="width: {{ fulfillment_rate|default:0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card border-secondary shadow-sm h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="fas fa-calendar-alt"></i> Blood Camps</h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-secondary">{{ camps_count|default:0 }}</div>
+                    <p class="text-muted small">Active & Upcoming</p>
+                    <div class="btn-group w-100 mt-2">
+                        <a href="{% url 'bloodcamp:camp_list' %}" class="btn btn-outline-secondary btn-sm">View Camps</a>
+                        <a href="{% url 'bloodcamp:camp_create' %}" class="btn btn-secondary btn-sm">Schedule New</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card border-dark shadow-sm h-100">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0"><i class="fas fa-exchange-alt"></i> Recent Transactions</h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-dark">{{ recent_transactions|length }}</div>
+                    <p class="text-muted small">Last 7 days</p>
+                    <a href="{% url 'bloodinventory:transaction_list' %}" class="btn btn-outline-dark btn-sm w-100">View Transactions</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Quick Actions -->
+    <div class="row mb-4">
+        <!-- Recent Pending Requests -->
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-clock"></i> Recent Pending Requests</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_requests %}
+                    <div class="list-group list-group-flush">
+                        {% for request in recent_requests|slice:":5" %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ request.requester_name }}</strong>
+                                    <span class="badge bg-{{ request.urgency|lower }}">{{ request.get_urgency_display }}</span>
+                                    {% if request.emergency %}
+                                    <span class="badge bg-danger">🚨 Emergency</span>
+                                    {% endif %}
+                                    <br>
+                                    <small class="text-muted">{{ request.blood_type }} - {{ request.units_needed }} units</small>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">{{ request.request_date|timesince }}</small>
+                                    <br>
+                                    <a href="{% url 'requests:request_detail' request.pk %}" class="btn btn-sm btn-outline-primary">Review</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'requests:request_list' %}" class="btn btn-warning btn-sm">View All Pending Requests</a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <h5>No pending requests</h5>
+                        <p class="text-muted">All requests have been processed!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Admin Actions -->
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-bolt"></i> Quick Admin Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a href="{% url 'requests:request_create' %}" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="fas fa-plus"></i> New Request
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'bloodinventory:check_availability' %}" class="btn btn-outline-info w-100 mb-2">
+                                <i class="fas fa-search"></i> Check Stock
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'bloodinventory:issue_blood' %}" class="btn btn-outline-success w-100 mb-2">
+                                <i class="fas fa-hand-holding-heart"></i> Issue Blood
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'donors:donor_create' %}" class="btn btn-outline-secondary w-100 mb-2">
+                                <i class="fas fa-user-plus"></i> Add Donor
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'bloodcamp:camp_create' %}" class="btn btn-outline-dark w-100 mb-2">
+                                <i class="fas fa-clinic-medical"></i> New Camp
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'admin_notification' %}" class="btn btn-outline-warning w-100 mb-2">
+                                <i class="fas fa-envelope"></i> Send Email
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'requests:emergency_management' %}" class="btn btn-outline-danger w-100 mb-2">
+                                <i class="fas fa-shield-alt"></i> Crisis Mgmt
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'requests:emergency_communication' %}" class="btn btn-outline-danger w-100 mb-2">
+                                <i class="fas fa-bullhorn"></i> Emergency Alert
+                            </a>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <h6 class="text-muted mb-2">System Health</h6>
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-check-circle"></i> All Systems Operational
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Alert Summary -->
+    {% if low_stock_alerts %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-danger text-white">
+            <h6 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Stock Alerts</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for alert in low_stock_alerts %}
+                <div class="col-md-3 mb-3">
+                    <div class="alert alert-{% if alert.units_available <= 5 %}danger{% else %}warning{% endif %} mb-0">
+                        <strong>{{ alert.blood_type }}</strong>: {{ alert.units_available }} units
+                        {% if alert.units_available <= 5 %}
+                        <span class="badge bg-danger ms-2">Critical</span>
+                        {% else %}
+                        <span class="badge bg-warning ms-2">Low</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="text-center mt-3">
+                <a href="{% url 'bloodinventory:stock_alerts' %}" class="btn btn-danger">Manage Stock Alerts</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Details{% endblock %}
+
+{% block content %}
+<h1>{{ request.requester_name }}'s Request</h1>
+<p><strong>Email:</strong> {{ request.requester_email }}</p>
+<p><strong>Phone:</strong> {{ request.requester_phone }}</p>
+<p><strong>Blood Type:</strong> {{ request.blood_type }}</p>
+<p><strong>Units Needed:</strong> {{ request.units_needed }}</p>
+<p><strong>Hospital:</strong> {{ request.hospital_name }}</p>
+<p><strong>Urgency:</strong> {{ request.urgency }}</p>
+<p><strong>Status:</strong> {{ request.status }}</p>
+{% if request.status == 'pending' %}
+    <a href="{% url 'requests:approve_request' request.pk %}" class="btn btn-success">Approve Request</a>
+    <a href="{% url 'requests:reject_request' request.pk %}" class="btn btn-danger">Reject Request</a>
+{% endif %}
+<p><strong>Notes:</strong> {{ request.notes }}</p>
+<p><strong>Request Date:</strong> {{ request.request_date }}</p>
+<a href="{% url 'requests:request_update' request.pk %}" class="btn btn-warning">Edit</a>
+<a href="{% url 'requests:request_delete' request.pk %}" class="btn btn-danger">Delete</a>
+<a href="{% url 'requests:request_list' %}" class="btn btn-secondary">Back to List</a>
+{% endblock %}

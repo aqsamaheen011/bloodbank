@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ donor.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ donor.name }}</h1>
+<p><strong>Email:</strong> {{ donor.email }}</p>
+<p><strong>Phone:</strong> {{ donor.phone }}</p>
+<p><strong>Blood Type:</strong> {{ donor.blood_type }}</p>
+<p><strong>Date of Birth:</strong> {{ donor.date_of_birth }}</p>
+<p><strong>Address:</strong> {{ donor.address }}</p>
+<p><strong>Last Donation:</strong> {{ donor.last_donation|default:"Never" }}</p>
+<p><strong>Active:</strong> {{ donor.is_active|yesno:"Yes,No" }}</p>
+<a href="{% url 'donors:donor_update' donor.pk %}" class="btn btn-warning">Edit</a>
+<a href="{% url 'donors:donor_delete' donor.pk %}" class="btn btn-danger">Delete</a>
+<a href="{% url 'donors:donor_list' %}" class="btn btn-secondary">Back to List</a>
+{% endblock %}

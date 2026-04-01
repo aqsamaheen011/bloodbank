@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}My Blood Requests{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-clipboard-list text-primary"></i> My Blood Requests</h1>
+        <a href="{% url 'requests:request_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Submit New Request
+        </a>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="search" name="search"
+                           value="{{ search_query }}" placeholder="Search by blood type, hospital, or status...">
+                </div>
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Filter by Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Statuses</option>
+                        {% for status_value, status_display in status_choices %}
+                        <option value="{{ status_value }}" {% if status_filter == status_value %}selected{% endif %}>
+                            {{ status_display }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Requests Grid -->
+    <div class="card shadow">
+        <div class="card-body">
+            {% if requests %}
+                <div class="row">
+                    {% for request in requests %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 border-start border-4
+                            {% if request.status == 'fulfilled' %}border-success
+                            {% elif request.status == 'pending' %}border-warning
+                            {% elif request.status == 'approved' %}border-info
+                            {% else %}border-danger{% endif %}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-tint text-danger"></i> {{ request.blood_type }}
+                                    </h6>
+                                    <span class="badge
+                                        {% if request.status == 'fulfilled' %}bg-success
+                                        {% elif request.status == 'pending' %}bg-warning text-dark
+                                        {% elif request.status == 'approved' %}bg-info
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ request.get_status_display }}
+                                    </span>
+                                </div>
+
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar"></i> {{ request.request_date|date:"M d, Y H:i" }}
+                                    </small>
+                                </div>
+
+                                <div class="mb-2">
+                                    <strong>Units Needed:</strong> {{ request.units_needed }}
+                                </div>
+
+                                <div class="mb-2">
+                                    <strong>Hospital:</strong> {{ request.hospital_name }}
+                                </div>
+
+                                <div class="mb-2">
+                                    <strong>Urgency:</strong>
+                                    <span class="badge
+                                        {% if request.urgency == 'critical' %}bg-danger
+                                        {% elif request.urgency == 'high' %}bg-warning text-dark
+                                        {% elif request.urgency == 'medium' %}bg-info
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ request.get_urgency_display }}
+                                    </span>
+                                    {% if request.emergency %}
+                                    <span class="badge bg-danger ms-1">🚨 EMERGENCY</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if request.notes %}
+                                <div class="mb-3">
+                                    <strong>Notes:</strong>
+                                    <p class="text-muted small mb-0">{{ request.notes|truncatechars:50 }}</p>
+                                </div>
+                                {% endif %}
+
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'requests:request_detail' request.pk %}"
+                                       class="btn btn-outline-primary btn-sm flex-fill">
+                                        <i class="fas fa-eye"></i> View Details
+                                    </a>
+                                    {% if request.status == 'pending' %}
+                                    <a href="{% url 'requests:request_update' request.pk %}"
+                                       class="btn btn-outline-success btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if requests.paginator.num_pages > 1 %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if requests.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ requests.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in requests.paginator.page_range %}
+                        {% if requests.number == num %}
+                        <li class="page-item active">
+                            <a class="page-link" href="#">{{ num }}</a>
+                        </li>
+                        {% elif num > requests.number|add:'-3' and num < requests.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if requests.has_next %}
+                        <li class="page-item">
+                            <a class="page-item">
+                            <a class="page-link" href="?page={{ requests.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                    <h4>No blood requests found</h4>
+                    <p class="text-muted">You haven't submitted any blood requests yet.</p>
+                    <a href="{% url 'requests:request_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Submit Your First Request
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

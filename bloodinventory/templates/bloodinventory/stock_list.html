@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Blood Inventory{% endblock %}
+
+{% block content %}
+<h1>Blood Inventory</h1>
+<a href="{% url 'bloodinventory:stock_create' %}" class="btn btn-primary">Add Stock</a>
+<table class="table table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Blood Type</th>
+            <th>Units Available</th>
+            <th>Last Updated</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stock in stocks %}
+        <tr>
+            <td>{{ stock.blood_type }}</td>
+            <td>{{ stock.units_available }}</td>
+            <td>{{ stock.last_updated }}</td>
+            <td>
+                <a href="{% url 'bloodinventory:stock_detail' stock.pk %}" class="btn btn-sm btn-info">View</a>
+                <a href="{% url 'bloodinventory:stock_update' stock.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'bloodinventory:stock_delete' stock.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

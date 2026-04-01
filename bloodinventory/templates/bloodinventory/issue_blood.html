@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Issue Blood{% endblock %}
+
+{% block content %}
+<h1>Issue Blood</h1>
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label for="blood_type" class="form-label">Blood Type</label>
+        <select name="blood_type" id="blood_type" class="form-control" required>
+            <option value="">Select Blood Type</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="units" class="form-label">Units</label>
+        <input type="number" name="units" id="units" class="form-control" required min="1">
+    </div>
+    <div class="mb-3">
+        <label for="patient" class="form-label">Patient</label>
+        <select name="patient" id="patient" class="form-control" required>
+            <option value="">Select Patient</option>
+            {% for patient in patients %}
+                <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.blood_type }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Issue Blood</button>
+</form>
+{% endblock %}

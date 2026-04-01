@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Blood Camps{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-clinic-medical text-primary"></i> Blood Camps</h1>
+    {% if user.is_staff %}
+    <a href="{% url 'bloodcamp:camp_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Camp
+    </a>
+    {% endif %}
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        {% if camps %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Target / Actual</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for camp in camps %}
+                    <tr {% if camp.status == 'upcoming' %}class="table-warning"{% elif camp.status == 'ongoing' %}class="table-info"{% elif camp.status == 'completed' %}class="table-success"{% endif %}>
+                        <td>
+                            <strong>{{ camp.name }}</strong>
+                            {% if camp.status == 'upcoming' %}<span class="badge bg-warning ms-2">Upcoming</span>{% endif %}
+                        </td>
+                        <td>{{ camp.location }}</td>
+                        <td>{{ camp.date|date:"M d, Y" }}</td>
+                        <td><span class="badge bg-{{ camp.status|lower }}">{{ camp.get_status_display }}</span></td>
+                        <td>
+                            {{ camp.target_donors }} / {{ camp.actual_donors }}
+                            {% if camp.target_donors > 0 %}
+                            <div class="progress mt-1" style="height: 6px;">
+{{ camp.actual_donors|floatformat:"0"|div:camp.target_donors|floatformat:"0"|multiply:100 }}%
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'bloodcamp:camp_detail' camp.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            {% if user.is_staff %}
+                            <a href="{% url 'bloodcamp:camp_update' camp.pk %}" class="btn btn-sm btn-outline-success">Edit</a>
+                            <a href="{% url 'bloodcamp:camp_delete' camp.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-clinic-medical fa-3x text-muted mb-3"></i>
+            <h4>No blood camps found</h4>
+            {% if user.is_staff %}
+            <a href="{% url 'bloodcamp:camp_create' %}" class="btn btn-primary">Create First Blood Camp</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,1 @@
+# TODO3: Login Role Selector & User Restrictions\n\n## Steps:\n1. [x] Add role dropdown to login.html\n2. [ ] Create custom LoginView in views.py\n3. [ ] Update base.html nav permissions\n4. [ ] Update home.html sidebar for roles\n5. [x] Complete

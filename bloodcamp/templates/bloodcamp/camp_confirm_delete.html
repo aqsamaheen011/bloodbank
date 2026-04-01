@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ camp.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger shadow">
+                <div class="card-header bg-danger text-white text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                    <h3>Delete Blood Camp?</h3>
+                </div>
+                <div class="card-body text-center">
+                    <h5>Are you sure you want to delete:</h5>
+                    <div class="alert alert-warning">
+                        <strong>{{ camp.name }}</strong><br>
+                        <small class="text-muted">{{ camp.location }} - {{ camp.date }}</small>
+                    </div>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                    </form>
+                    <a href="{% url 'bloodcamp:camp_list' %}" class="btn btn-secondary ms-2">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

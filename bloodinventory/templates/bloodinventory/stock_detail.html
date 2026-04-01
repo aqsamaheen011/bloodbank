@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Stock Details{% endblock %}
+
+{% block content %}
+<h1>{{ stock.blood_type }} Stock</h1>
+<p><strong>Units Available:</strong> {{ stock.units_available }}</p>
+<p><strong>Last Updated:</strong> {{ stock.last_updated }}</p>
+<p><strong>Expiry Date:</strong> {{ stock.expiry_date|default:"N/A" }}</p>
+<a href="{% url 'bloodinventory:stock_update' stock.pk %}" class="btn btn-warning">Edit</a>
+<a href="{% url 'bloodinventory:stock_delete' stock.pk %}" class="btn btn-danger">Delete</a>
+<a href="{% url 'bloodinventory:stock_list' %}" class="btn btn-secondary">Back to List</a>
+{% endblock %}

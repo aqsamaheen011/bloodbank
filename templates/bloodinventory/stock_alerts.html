@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Stock Alerts{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1><i class="fas fa-exclamation-triangle text-warning"></i> Stock Alerts</h1>
+        <div>
+            {% if total_alerts > 0 %}
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" name="send_alert" class="btn btn-danger">
+                    <i class="fas fa-envelope"></i> Send Alert Email
+                </button>
+            </form>
+            {% endif %}
+            <a href="{% url 'bloodinventory:stock_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Inventory
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if total_alerts == 0 %}
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i> All blood stocks are at adequate levels. No alerts at this time.
+    </div>
+    {% else %}
+    <div class="row">
+        <!-- Critical Alerts -->
+        {% if critical_alerts %}
+        <div class="col-md-6 mb-4">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5><i class="fas fa-exclamation-circle"></i> Critical Alerts (≤5 units)</h5>
+                </div>
+                <div class="card-body">
+                    {% for alert in critical_alerts %}
+                    <div class="alert alert-danger">
+                        <strong>{{ alert.blood_type }}</strong>: Only {{ alert.units_available }} units remaining
+                        <span class="badge bg-danger ms-2">Critical</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Warning Alerts -->
+        {% if warning_alerts %}
+        <div class="col-md-6 mb-4">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-white">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Warning Alerts (6-10 units)</h5>
+                </div>
+                <div class="card-body">
+                    {% for alert in warning_alerts %}
+                    <div class="alert alert-warning">
+                        <strong>{{ alert.blood_type }}</strong>: {{ alert.units_available }} units remaining
+                        <span class="badge bg-warning ms-2">Low</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5><i class="fas fa-info-circle"></i> Alert Information</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Alert Thresholds:</strong></p>
+            <ul>
+                <li><span class="text-danger">Critical:</span> ≤5 units remaining</li>
+                <li><span class="text-warning">Warning:</span> 6-10 units remaining</li>
+                <li><span class="text-success">Normal:</span> >10 units remaining</li>
+            </ul>
+            <p><strong>Automated Actions:</strong></p>
+            <ul>
+                <li>Email notifications are sent to administrators when stock levels are low</li>
+                <li>Critical alerts require immediate action (blood procurement/donations)</li>
+                <li>Warning alerts should be monitored closely</li>
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}

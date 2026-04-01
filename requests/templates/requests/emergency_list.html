@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Emergency Requests{% endblock %}
+
+{% block content %}
+<h1>Emergency Blood Requests</h1>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Requester</th>
+            <th>Blood Type</th>
+            <th>Units</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for request in requests %}
+        <tr class="table-danger">
+            <td>{{ request.requester_name }}</td>
+            <td>{{ request.blood_type }}</td>
+            <td>{{ request.units_needed }}</td>
+            <td>{{ request.urgency }}</td>
+            <td>{{ request.status }}</td>
+            <td>
+                <a href="{% url 'requests:request_detail' request.pk %}" class="btn btn-sm btn-info">View</a>
+                <a href="{% url 'requests:approve_request' request.pk %}" class="btn btn-sm btn-success">Approve</a>
+                <a href="{% url 'requests:reject_request' request.pk %}" class="btn btn-sm btn-danger">Reject</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No emergency requests.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{% url 'requests:request_list' %}" class="btn btn-secondary">Back to All Requests</a>
+{% endblock %}</content>
+<parameter name="filePath">c:\bloodbank\requests\templates\requests\emergency_list.html

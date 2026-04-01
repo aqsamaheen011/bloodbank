@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Blood Bank Management System{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Hero Section -->
+    <div class="jumbotron mb-5">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4"><i class="fas fa-heartbeat text-danger"></i> About Blood Bank Management System</h1>
+                <p class="lead">Our mission is to save lives by efficiently managing blood donations and ensuring timely availability of blood for those in need. We bridge the gap between donors and recipients through innovative technology and compassionate care.</p>
+                <hr class="my-4">
+                <p class="mb-0">Join us in our life-saving mission. Every drop counts, every life matters.</p>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="fas fa-tint fa-6x text-danger mb-3"></i>
+                <p class="h4 text-muted">Saving Lives, One Drop at a Time</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow">
+                <div class="card-body text-center">
+                    <i class="fas fa-bullseye fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Our Mission</h3>
+                    <p class="card-text">To create a seamless, efficient, and reliable blood management system that connects donors with recipients, ensuring no life is lost due to blood shortages.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow">
+                <div class="card-body text-center">
+                    <i class="fas fa-eye fa-3x text-success mb-3"></i>
+                    <h3 class="card-title">Our Vision</h3>
+                    <p class="card-text">To be the leading blood bank management platform worldwide, revolutionizing healthcare through technology and setting new standards in blood donation and distribution.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Features -->
+    <div class="mb-5">
+        <h2 class="text-center mb-4"><i class="fas fa-star"></i> Key Features</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-2x text-info mb-3"></i>
+                        <h5 class="card-title">Donor Management</h5>
+                        <p class="card-text">Comprehensive donor registration, health screening, and donation history tracking.</p>
+                        <a href="{% url 'donors:donor_list' %}" class="btn btn-info">Explore Donors</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <i class="fas fa-clipboard-list fa-2x text-warning mb-3"></i>
+                        <h5 class="card-title">Request Processing</h5>
+                        <p class="card-text">Streamlined blood request submission, approval, and fulfillment workflow.</p>
+                        <a href="{% url 'requests:request_list' %}" class="btn btn-warning">View Requests</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <i class="fas fa-boxes fa-2x text-success mb-3"></i>
+                        <h5 class="card-title">Inventory Tracking</h5>
+                        <p class="card-text">Real-time blood stock monitoring with expiry management and low-stock alerts.</p>
+                        <a href="{% url 'bloodinventory:stock_list' %}" class="btn btn-success">View Inventory</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <i class="fas fa-search fa-2x text-primary mb-3"></i>
+                        <h5 class="card-title">Availability Checking</h5>
+                        <p class="card-text">Instant blood availability search across all blood types and locations.</p>
+                        <a href="{% url 'bloodinventory:check_availability' %}" class="btn btn-primary">Check Availability</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <i class="fas fa-exchange-alt fa-2x text-danger mb-3"></i>
+                        <h5 class="card-title">Transaction Management</h5>
+                        <p class="card-text">Complete tracking of blood issue and receive transactions with audit trails.</p>
+                        <a href="{% url 'bloodinventory:transaction_list' %}" class="btn btn-danger">View Transactions</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <i class="fas fa-shield-alt fa-2x text-danger mb-3"></i>
+                        <h5 class="card-title">Emergency Demand Management</h5>
+                        <p class="card-text">Rapid response system for handling blood supply crises and unexpected surges in need.</p>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'requests:emergency_management' %}" class="btn btn-danger btn-sm">Crisis Management</a>
+                            <a href="{% url 'requests:emergency_communication' %}" class="btn btn-warning btn-sm">Emergency Alerts</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="bg-light py-5 mb-5 rounded">
+        <div class="container">
+            <h2 class="text-center mb-4">Our Impact</h2>
+            <div class="row text-center">
+                <div class="col-md-3 mb-3">
+                    <div class="h1 text-primary mb-2">10,000+</div>
+                    <p class="mb-0">Lives Saved</p>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="h1 text-success mb-2">5,000+</div>
+                    <p class="mb-0">Registered Donors</p>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="h1 text-info mb-2">50+</div>
+                    <p class="mb-0">Partner Hospitals</p>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="h1 text-warning mb-2">24/7</div>
+                    <p class="mb-0">Emergency Support</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Our Team -->
+    <div class="mb-5">
+        <h2 class="text-center mb-4"><i class="fas fa-users"></i> Our Team</h2>
+        <p class="text-center lead mb-5">Meet the dedicated professionals behind our life-saving platform</p>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card text-center border-0 shadow h-100">
+                    <div class="card-body">
+                        <i class="fas fa-user-md fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Medical Directors</h5>
+                        <p class="card-text">Expert hematologists and transfusion medicine specialists overseeing blood safety and quality.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center border-0 shadow h-100">
+                    <div class="card-body">
+                        <i class="fas fa-code fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Development Team</h5>
+                        <p class="card-text">Skilled developers and engineers building robust, user-friendly healthcare technology solutions.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center border-0 shadow h-100">
+                    <div class="card-body">
+                        <i class="fas fa-hand-holding-heart fa-3x text-danger mb-3"></i>
+                        <h5 class="card-title">Support Staff</h5>
+                        <p class="card-text">Dedicated coordinators and support personnel ensuring smooth operations and donor care.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact & Emergency -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-phone"></i> Contact Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <strong><i class="fas fa-envelope text-primary"></i> Email</strong><br>
+                            <a href="mailto:info@bloodbank.com">info@bloodbank.com</a>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <strong><i class="fas fa-phone text-success"></i> Phone</strong><br>
+                            +1 (555) 123-4567
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <strong><i class="fas fa-map-marker-alt text-danger"></i> Address</strong><br>
+                            123 Health Street<br>
+                            Medical City, MC 12345
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <strong><i class="fas fa-clock text-warning"></i> Hours</strong><br>
+                            Mon-Fri: 8AM-8PM<br>
+                            Sat-Sun: 9AM-5PM
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Emergency Contact</h4>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">For urgent blood requests and critical situations, our emergency hotline is available 24/7.</p>
+                    <div class="alert alert-danger">
+                        <strong>Emergency Hotline:</strong> +1 (555) 911-BLOOD<br>
+                        <small>Available 24 hours a day, 7 days a week</small>
+                    </div>
+                    <a href="tel:+15559112563" class="btn btn-danger btn-lg">
+                        <i class="fas fa-phone"></i> Call Emergency Line
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="text-center mt-5">
+        <div class="card border-0 shadow bg-primary text-white">
+            <div class="card-body py-5">
+                <h3 class="card-title mb-3">Ready to Make a Difference?</h3>
+                <p class="card-text mb-4">Join our community of life-savers. Whether you're a donor, hospital partner, or healthcare professional, we welcome you.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'requests:request_create' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-plus"></i> Submit Request
+                    </a>
+                    <a href="{% url 'bloodinventory:check_availability' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-search"></i> Check Availability
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

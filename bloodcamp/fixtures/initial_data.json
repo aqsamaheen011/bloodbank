@@ -1,0 +1,142 @@
+[ 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 1, 
+    "fields": { 
+      "name": "Delhi Mega Blood Camp 2024", 
+      "location": "India Gate, Delhi", 
+      "date": "2024-03-15", 
+      "target_donors": 500, 
+      "actual_donors": 450, 
+      "status": "completed", 
+      "organized_by": "Delhi Red Cross", 
+      "notes": "Very successful camp with high turnout."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 2, 
+    "fields": { 
+      "name": "Mumbai Coastal Drive", 
+      "location": "Juhu Beach, Mumbai", 
+      "date": "2024-04-20", 
+      "target_donors": 300, 
+      "actual_donors": 280, 
+      "status": "completed", 
+      "organized_by": "Mumbai Blood Bank", 
+      "notes": "Focused on O+ and B+ donors."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 3, 
+    "fields": { 
+      "name": "Bangalore Tech Park Camp", 
+      "location": "Whitefield, Bangalore", 
+      "date": "2024-05-10", 
+      "target_donors": 400, 
+      "actual_donors": 350, 
+      "status": "completed", 
+      "organized_by": "IT Blood Donors Group", 
+      "notes": "Corporate participation was excellent."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 4, 
+    "fields": { 
+      "name": "Kolkata University Drive", 
+      "location": "Calcutta University Campus", 
+      "date": "2024-06-05", 
+      "target_donors": 200, 
+      "actual_donors": 180, 
+      "status": "completed", 
+      "organized_by": "Student Union", 
+      "notes": "Youth participation very encouraging."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 5, 
+    "fields": { 
+      "name": "Chennai Marina Beach Camp", 
+      "location": "Marina Beach, Chennai", 
+      "date": "2024-02-25", 
+      "target_donors": 250, 
+      "actual_donors": 240, 
+      "status": "completed", 
+      "organized_by": "Chennai Health Dept", 
+      "notes": "Good coverage of rare blood groups."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 6, 
+    "fields": { 
+      "name": "Hyderabad Summer Camp", 
+      "location": "Hussain Sagar Lake, Hyderabad", 
+      "date": "2024-07-15", 
+      "target_donors": 350, 
+      "actual_donors": 0, 
+      "status": "upcoming", 
+      "organized_by": "Telangana Blood Authority", 
+      "notes": "Upcoming - registration open."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 7, 
+    "fields": { 
+      "name": "Pune Corporate Camp", 
+      "location": "Hinjewadi IT Park, Pune", 
+      "date": "2024-08-20", 
+      "target_donors": 600, 
+      "actual_donors": 0, 
+      "status": "planned", 
+      "organized_by": "Pune IT Association", 
+      "notes": "Targeting IT professionals."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 8, 
+    "fields": { 
+      "name": "Ahmedabad Rural Outreach", 
+      "location": "Gandhinagar Rural Areas", 
+      "date": "2024-09-10", 
+      "target_donors": 150, 
+      "actual_donors": 0, 
+      "status": "upcoming", 
+      "organized_by": "Gujarat Health Mission", 
+      "notes": "Focus on rural communities."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 9, 
+    "fields": { 
+      "name": "Jaipur Winter Festival Camp", 
+      "location": "Amber Fort, Jaipur", 
+      "date": "2024-12-01", 
+      "target_donors": 300, 
+      "actual_donors": 0, 
+      "status": "planned", 
+      "organized_by": "Rajasthan Blood Council", 
+      "notes": "Festival season drive."
+    } 
+  }, 
+  { 
+    "model": "bloodcamp.bloodcamp", 
+    "pk": 10, 
+    "fields": { 
+      "name": "Lucknow Medical College Camp", 
+      "location": "King George Medical University", 
+      "date": "2024-10-05", 
+      "target_donors": 400, 
+      "actual_donors": 0, 
+      "status": "upcoming", 
+      "organized_by": "UP Medical Association", 
+      "notes": "Student and faculty participation."
+    } 
+  } 
+]

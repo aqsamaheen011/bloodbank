@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Blood Bank Management{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="jumbotron mb-4">
+        <h1 class="display-4"><i class="fas fa-tint text-danger"></i> Welcome to Blood Bank Management</h1>
+        <p class="lead">Hello {{ user.get_full_name|default:user.username }}! 
+        {% if user.is_staff %}
+            You have full administrative access to manage the blood bank system.
+        {% else %}
+            You can submit blood requests and track their status.
+        {% endif %}
+        </p>
+        <hr class="my-4">
+        <p>Your role: 
+        {% if user.is_staff %}
+            <span class="badge bg-primary">Administrator</span>
+        {% else %}
+            <span class="badge bg-info">User</span>
+        {% endif %}
+        </p>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">Total Donors</h5>
+                    <p class="card-text display-4">{{ donors_count|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">Pending Requests</h5>
+                    <p class="card-text display-4">{{ pending_requests|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                    <h5 class="card-title">Emergency Requests</h5>
+                    <p class="card-text display-4">{{ emergency_requests|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-boxes fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">Total Blood Stock</h5>
+                    <p class="card-text display-4">{{ total_stock|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'requests:request_create' %}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-plus-circle"></i> Submit Blood Request
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'bloodinventory:check_availability' %}" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-search"></i> Check Blood Availability
+                            </a>
+                        </div>
+                        {% if user.is_staff %}
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'requests:request_list' %}" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-list"></i> Manage Requests
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'admin_notification' %}" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-envelope"></i> Send Notification
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'bloodinventory:stock_list' %}" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-boxes"></i> View Inventory
+                            </a>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'requests:request_create' %}?emergency=true" class="btn btn-danger btn-lg w-100">
+                                <i class="fas fa-exclamation-triangle"></i> Emergency Request
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'about' %}" class="btn btn-secondary btn-lg w-100">
+                                <i class="fas fa-info-circle"></i> About Us
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-bullhorn"></i> Recent Updates</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>New Feature:</strong> Emergency blood requests now get priority processing.
+                    </div>
+                    <div class="alert alert-success">
+                        <strong>System Status:</strong> All systems operational. Blood bank is fully functional.
+                    </div>
+                    <div class="alert alert-warning">
+                        <strong>Reminder:</strong> Regular blood donations save lives. Consider donating today!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

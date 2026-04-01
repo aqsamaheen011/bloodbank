@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Blood Request Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-alt"></i> Blood Request Details
+                        {% if request.emergency %}
+                            <span class="badge bg-danger ms-2">🚨 EMERGENCY</span>
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Requester Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Name:</strong></td>
+                                    <td>{{ request.requester_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Email:</strong></td>
+                                    <td>{{ request.requester_email }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Phone:</strong></td>
+                                    <td>{{ request.requester_phone }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Request Details</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Blood Type:</strong></td>
+                                    <td>
+                                        <span class="badge bg-danger fs-6">
+                                            {{ request.blood_type }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Units Needed:</strong></td>
+                                    <td><span class="badge bg-info">{{ request.units_needed }}</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Urgency:</strong></td>
+                                    <td>
+                                        {% if request.urgency == 'critical' %}
+                                            <span class="badge bg-danger">Critical</span>
+                                        {% elif request.urgency == 'high' %}
+                                            <span class="badge bg-warning">High</span>
+                                        {% elif request.urgency == 'medium' %}
+                                            <span class="badge bg-info">Medium</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Low</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        {% if request.status == 'pending' %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% elif request.status == 'approved' %}
+                                            <span class="badge bg-info">Approved</span>
+                                        {% elif request.status == 'fulfilled' %}
+                                            <span class="badge bg-success">Fulfilled</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Hospital & Patient</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Hospital:</strong></td>
+                                    <td>{{ request.hospital_name }}</td>
+                                </tr>
+                                {% if request.patient %}
+                                <tr>
+                                    <td><strong>Patient:</strong></td>
+                                    <td>{{ request.patient.name }} ({{ request.patient.age }} years)</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td><strong>Request Date:</strong></td>
+                                    <td>{{ request.request_date|date:"M d, Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            {% if request.notes %}
+                            <h5 class="text-primary">Additional Notes</h5>
+                            <div class="alert alert-info">
+                                <i class="fas fa-sticky-note"></i> {{ request.notes }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.is_staff %}
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            {% if request.status == 'pending' %}
+                            <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#approveModal">
+                                <i class="fas fa-check"></i> Approve Request
+                            </button>
+                            <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                                <i class="fas fa-times"></i> Reject Request
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <a href="{% url 'requests:request_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Requests
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Approve Blood Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to approve this blood request?</p>
+                <div class="alert alert-info">
+                    <strong>Request Details:</strong><br>
+                    Blood Type: {{ request.blood_type }}<br>
+                    Units Needed: {{ request.units_needed }}<br>
+                    Requester: {{ request.requester_name }}
+                </div>
+                {% if request.can_fulfill %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> Sufficient stock available. Request can be fulfilled immediately.
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Insufficient stock. Request will be approved but cannot be auto-fulfilled.
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'requests:approve_request' request.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Approve & Fulfill
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reject Blood Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to reject this blood request?</p>
+                <div class="alert alert-warning">
+                    <strong>This action cannot be undone.</strong><br>
+                    The requester will be notified via email.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'requests:reject_request' request.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Reject Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
